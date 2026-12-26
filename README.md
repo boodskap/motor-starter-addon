@@ -77,14 +77,15 @@ About **₹5,000** for the unit and **₹4,000 to ₹6,000** for the electrician
 | K2, start relay | the same, one pole is enough | 500 (est.) |
 | K3, "overload is healthy" relay | **coil for the control voltage**, such as 230 V AC, reinforced insulation between coil and contacts, one changeover pole that also switches 24 V DC at 5 mA well (gold-plated or bifurcated contacts) | 500 (est.) |
 | Extra auxiliary contact on the contactor | normally open, rated for 24 V DC at 5 mA, with protective separation from the mains contacts beside it | 200 (est.) |
-| 24 V DC supply | certified, isolated output (SELV), DIN rail, **0.3 to 1 A**, such as Mean Well HDR-15-24 ([DigiKey India](https://www.digikey.in/en/products/filter/industrial-din-rail-power-supplies/1064), ₹1,110 before tax), with its own small breaker. From a bigger panel supply, put a 1 A fuse in the plus wire at the supply | 1,310 |
+| 24 V DC supply | certified, isolated output (SELV), DIN rail, **0.3 to 1 A**, such as Mean Well HDR-15-24 ([DigiKey India](https://www.digikey.in/en/products/filter/industrial-din-rail-power-supplies/1064), ₹1,110 before tax), with its own small breaker. Fed **between the isolator and the contactor, never from before the isolator**, so that the isolator makes the whole panel dead. From a bigger panel supply, put a 1 A fuse in the plus wire at the supply | 1,310 |
 | PH, phase-failure and phase-sequence relay, for three-phase motors | normally open contact, closed while the phases are good. If your panel has one, use its free contact | 1,500 (est.) |
+| Control fuse, if the starter has none | no bigger than the data sheets of K1, K2, S1, the overload relay and the buttons allow for their contacts, often 2 to 6 A. After a short, a contact behind a bigger fuse can stay welded | 100 (est.) |
 | Suppressor across the contactor's coil | the one that the contactor's maker sells for it, if it has none | 150 (est.) |
 | Eight-core cable, 6 to 6.5 mm thick outside, 0.2 mm² or more per core, and a two-core cable of the same thickness | at most 10 m | 400 (est.) |
 
 **Do K1 and K2 suit your contactor?** Compare the contactor coil's pull-in and holding power (VA, in its data sheet) with the relay's rating **for AC-15**, not with its "10 A". Big contactors take many hundreds of VA at pull-in. If the relay is too small, its contact can weld, and then a stop by radio does nothing. Use a small contactor between them.
 
-**If the control circuit is 415 V** (the contactor's coil is between two phases), ordinary plug-in relays are not enough: most end at 250 V. The electrician then adds a control transformer to 230 V and changes the coil, or uses small contactors with 24 V DC coils and contacts for 415 V as K1 and K2. The unit can feed two coils of at most 40 mA each (about 1 W).
+**If the control circuit is 415 V** (the contactor's coil is between two phases), ordinary plug-in relays are not enough: most end at 250 V. The electrician then adds a control transformer to 230 V and changes the coil. **One side of the transformer's 230 V winding is joined to earth: the side where the coils of KM and K3 end.** The fuse and all contacts go into the other side. Otherwise two faults to earth can bridge the red button. Or the electrician uses small contactors with 24 V DC coils and contacts for 415 V as K1 and K2. The unit can feed two coils of at most 40 mA each (about 1 W).
 
 ## Printing
 
@@ -155,11 +156,13 @@ There is also a [PDF to print](docs/wiring_diagram.pdf). Contact numbers are the
 |---|---|
 | The unit loses power, hangs or restarts | K1 lets go and the motor stops. It stays off |
 | The receiver or the radio fails | The motor stops after `link_loss_min`, 15 minutes at first |
+| Somebody presses the red button and switches the isolator off within 2 seconds | It looks like a power cut. When the power is back, the motor stays off, but the page can start it. **So lock the isolator, and turn the selector to Off before you go near the motor** |
+| The motor takes far more current than the clamp is made for | `current` shows too little, but `running` still notices it. Use a bigger clamp |
 | Somebody presses the red button and the page says Start | Refused until the selector was turned away from Remote and back. A press while the motor is off can't be seen |
 | A short dip in the mains drops the contactor | The unit can take it for the red button, and then somebody has to go there |
 | Power cut and return | Stays off. The unit reports the cut from its battery |
 | Overload relay trips and resets itself | Stays off until the selector was turned. Set the overload relay to **manual** reset all the same |
-| K2 sticks | The contactor drops out with K1, and `not_obeyed` can't see it. Test it once a year (below) |
+| **K2 sticks** | The red button stops the motor, but if you let go at once it can run again for up to a second, until K1 has let go. Then it stays off. **Hold the red button for 2 seconds, and turn the selector to Off.** Nothing reports a stuck K2, so test it once a year (below) |
 | **K1's contact sticks** | **A stop by radio does nothing.** The unit reports `not_obeyed`. The red button, the selector and the isolator still work, and after them the page can't start the motor until the selector was turned away from Remote and back |
 | **The contactor itself sticks** | **Nothing but the isolator or breaker stops the motor.** The unit reports `not_obeyed`. If only one of its poles sticks, the contact at M can open all the same, and the unit knows it only from the clamp. **So fit the clamp, on a wire that a stuck pole would feed, and check the motor there when in doubt** |
 | The wire at M breaks while the motor runs | The unit stops it, and reports `not_obeyed` if the clamp still sees current |
@@ -247,7 +250,7 @@ Finish all the soldering before the LiPo cell goes in.
 3. Fit S1, K1, K2 and K3 in the starter or in a closed enclosure beside it, and wire them as in the diagram. Keep the 24 V wires apart from the mains wires, in their own sleeve or duct.
 4. Check with the relays' and the contacts' data sheets that mains and 24 V have protective separation inside each. Put the clamp round **one** insulated wire to the motor, after the overload relay. Never round a whole cable.
 5. Put the warning sign on the motor and the starter.
-6. **With the motor's power fuses out or its wires off**, try the control circuit on Local, Off and Remote: green, red, overload relay's test button, emergency stop, start and stop from the page. **On Local, bridge R to 24 and press Start on the page: K1 and K2 pull, and the contactor must not.** Take the bridge out. Then try it with the motor.
+6. **Take the motor's wires off and insulate their ends**, and then try the control circuit on Local, Off and Remote: green, red, overload relay's test button, emergency stop, start and stop from the page. **On Local, bridge R to 24 and press Start on the page: K1 and K2 pull, and the contactor must not.** Take the bridge out. Then try it with the motor.
 7. On Remote with the motor running, press the red button, and then the overload relay's test button. Each has to stop it.
 
 **Once a year:** repeat step 7. Then, with the motor stopped by the page, the selector on Remote and the unit's supply off, check that K1 and K2 are open.
@@ -283,7 +286,7 @@ Finish all the soldering before the LiPo cell goes in.
 | `not_obeyed` | the motor did not start or stop as told. It stays on until somebody has been there: after a stop that failed, until the selector was turned away from Remote and back, and after a start that failed, until the next start that is accepted. **Send an electrician** |
 | `running_dry` | stopped because the current was far too low |
 | `refused` | why the last start was refused, as a [number](https://github.com/boodskap/lora-receiver/blob/main/protocol/PROTOCOL.md#orders-to-motor-units) |
-| `sensor_fault` | the unit can't read its inputs, or the clamp doesn't work although `normal_ma` is set |
+| `sensor_fault` | the unit can't read its inputs, or the clamp's wire is broken although `normal_ma` is set. Without `normal_ma`, a missing `current` tells the same |
 | `current`, `run_time`, `starts_24h` | amperes in one wire, minutes of this or the last run, starts in the last 24 hours |
 | `mains_on` | the unit's 24 V supply is there |
 
