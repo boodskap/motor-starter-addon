@@ -161,7 +161,9 @@ There is also a [PDF to print](docs/wiring_diagram.pdf). Contact numbers are the
 | Somebody presses the red button and the page says Start | Refused until the selector was turned away from Remote and back. A press while the motor is off can't be seen |
 | A short dip in the mains drops the contactor | The unit can take it for the red button, and then somebody has to go there |
 | Power cut and return | Stays off. The unit reports the cut from its battery |
-| Overload relay trips and resets itself | Stays off until the selector was turned. Set the overload relay to **manual** reset all the same |
+| Overload relay trips and resets itself | Stays off until the selector was turned away from Remote for a second, **with the overload relay already reset**. Set the overload relay to **manual** reset all the same |
+| The 24 V wire to all the panel's contacts is loose | K1 lets go and stays off. What was locked stays locked, because the selector only counts while T and V are closed |
+| **Only the wire at R is loose** | K1 lets go too. But the unit takes that for the selector, so after a second it releases a lock. **Have a panel that stops now and then for no reason looked at, with the isolator locked** |
 | **K2 sticks** | The red button stops the motor, but if you let go at once it can run again for up to a second, until K1 has let go. Then it stays off. **Hold the red button for 2 seconds, and turn the selector to Off.** Nothing reports a stuck K2, so test it once a year (below) |
 | **K1's contact sticks** | **A stop by radio does nothing.** The unit reports `not_obeyed`. The red button, the selector and the isolator still work, and after them the page can't start the motor until the selector was turned away from Remote and back |
 | **The Local contact of the selector sticks** | **Neither the selector nor a stop by radio stops the motor, and the green button starts it in every position.** The red button, the emergency stop and the isolator still work. The unit reports `not_obeyed` when a stop fails. Test it once a year (below) |
@@ -237,7 +239,8 @@ Finish all the soldering before the LiPo cell goes in.
 | Start again after the rest, and close M | keep K1 and report `running` |
 | Press Stop | drop K1 at once. Open M |
 | While it runs, open R or V, one at a time | drop K1 each time and stay off when you close it again |
-| While it runs, open M for 5 seconds (the red button), or T (a trip) | drop K1, and refuse a start until you have opened R for 2 seconds |
+| While it runs, open M for 5 seconds (the red button), or T (a trip) | drop K1, and refuse a start until you have closed T again and then opened R for 2 seconds |
+| Lock it like that again. Then open R, M, T and V together for 5 seconds (a loose 24 V wire), and close all but M again | still refuse a start until you have opened R alone for 2 seconds |
 | While it runs, pull the 24 V | drop K1, and report `mains_on` = 0 from the battery |
 | While it runs, switch the receiver off | drop K1 after 15 minutes. Set `link_loss_min` to 1 for this test, and back again |
 | While it runs, press the XIAO's reset button | drop K1 within about a second, and stay off |
