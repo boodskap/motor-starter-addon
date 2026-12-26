@@ -4,6 +4,10 @@ Starts and stops a motor that already has a push-button starter, from a web page
 
 ![Cutaway of the unit on a wall above the starter, with its battery, control board and two cables](docs/images/cutaway.png)
 
+![Top and bottom of the circuit board](docs/images/pcb.png)
+
+![The board with the radio boards on it](docs/images/pcb_assembled.png)
+
 > [!IMPORTANT]
 > This is a first prototype. The program compiles and is tested on a computer against a pretend starter, but nothing has been printed, wired or run on real boards or a real motor yet. Have someone qualified check the design, the circuit board and the wiring before you use it.
 
@@ -178,9 +182,7 @@ There is also a [PDF to print](docs/wiring_diagram.pdf). Contact numbers are the
 
 ## Circuit board
 
-![Top and bottom of the circuit board](docs/images/pcb.png)
-
-![The board with the radio boards on it](docs/images/pcb_assembled.png)
+The pictures of the board are [at the top of this page](#motor-starter-add-on).
 
 This product needs its circuit board. The permit circuit is too important for a perfboard version, so we don't give one.
 
