@@ -20,7 +20,9 @@ Farms, housing societies, water works, factories and commercial buildings with p
 
 ## What it does
 
-- **Starts and stops from the [LoRa Receiver's](https://github.com/boodskap/lora-receiver) web page.** For now you have to be on the receiver's Wi-Fi, at home or on site. Orders from [Boodskap](https://boodskap.io), an IoT platform, or over LoRaWAN are not possible yet. Its readings go there already.
+- **Starts and stops from the [LoRa Receiver's](https://github.com/boodskap/lora-receiver) web page** on your Wi-Fi, or with a wireless button.
+- **From anywhere through [Boodskap](https://boodskap.io)**, an IoT platform, if you [switch that on](https://github.com/boodskap/lora-receiver#from-boodskap-from-anywhere) for this motor on the receiver's page. It is off at first. Orders over LoRaWAN are not possible yet.
+- **By itself, if you set a rule** on the receiver's page, such as "start when the tank is low".
 - **Tells the truth about the motor.** "Running" comes from the contactor's own contact, never from the order. A clamp measures the current.
 - **Fails towards off.** The motor can run only while a "permit" relay is held. If the program hangs, the supply goes or a wire to that relay breaks, it lets go.
 - **Stays off after a power cut** or a restart, until somebody starts it again.
@@ -265,6 +267,9 @@ Finish all the soldering before the LiPo cell goes in.
 | `normal_ma` | 0 | The motor's usual current in mA, read from `current` while it works properly. 0 switches the check for running dry off |
 | `dry_percent` | 60 | Below this share of `normal_ma` for 10 seconds, it takes the pump for dry and stops it |
 
+> [!CAUTION]
+> **Orders from Boodskap and automatic rules start a motor that nobody is looking at.** Put the warning sign up first. Anybody who can use your Board can start the motor, so be careful whom you invite. A tank that is filled by a rule needs an overflow. Use a `LINK_KEY` of your own in the receiver and the tank's sensor before you set a rule. The stop on a Board works only if you allowed it, and only while the internet does.
+
 ### What it reports
 
 | Name | Meaning |
@@ -324,7 +329,7 @@ This is a proof of concept. A company that takes it further should at least do t
 - Two permit relays with forced-guided contacts that are checked against each other before each start.
 - One certified radio module on the board, signed updates by radio, and keys in a secure element.
 - A DIN rail housing with an outside antenna, plug-in terminals, and a supply on board from a certified module.
-- Orders from a phone through a server, with a login for each person and a record of who started what.
+- A record of who started what, and a second confirmation for starts from far away.
 
 **Ask a test lab about**
 - A risk assessment for the machine (ISO 12100) and its control circuit (IEC 60204-1). Whether a remote start is allowed at all depends on the machine.
