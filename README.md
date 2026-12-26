@@ -66,6 +66,8 @@ About **₹5,000** for the unit and **₹4,000 to ₹6,000** for the electrician
 | Screws: 4 pan head M2 × 5 (board), 4 pan head M2.5 × 10 (cable bars), 3 pan head M2.5 × 8 (pack's cover), 4 countersunk M2.5 × 8 (lid), 4 pan head wall screws 4 mm thick, with plugs | 50 (est.) |
 | About 100 g of PETG or ASA filament | 110 (est.) |
 
+> **The battery cell's length:** ask the shop for it or measure it before you buy several: many are 51 to 54 mm and do not fit. Never press, bend or fold a cell to make it fit. If yours is longer, take type 103048 (48 x 30 x 10 mm, about 1500 mAh) or 103040 (40 x 30 x 10 mm, 1200 mAh), also with a protection board. The battery then lasts about a sixth or a third less.
+
 **In the starter's panel, bought and fitted by the electrician**
 
 | Part | What to ask for | About ₹ |
