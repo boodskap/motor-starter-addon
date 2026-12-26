@@ -2,9 +2,11 @@
 // Board: Seeed XIAO nRF52840 with a Wio-SX1262 radio, on the motor control unit's circuit board.
 //
 // Two bought relays in the starter panel do the switching:
-//   PERMIT  its open contact goes in series with the starter's stop circuit. It holds only while this
-//           program runs and allows the motor to run.
-//   START   its open contact goes beside the green button, and closes for a moment.
+//   PERMIT  has to be on for the motor to run on Remote. It holds only while this program runs and
+//           allows the motor to run.
+//   START   is on for a moment to switch the motor on.
+// Wire them only as in docs/wiring_diagram.pdf. START has a path of its own, and must never go
+// straight across the green button: a stuck relay could then start the motor on Local.
 //
 // The rules are in motor_logic.h, the connections in panel.h. Radio, settings and set-up over USB
 // are the same in all products: sensor_node.h and order_node.h.

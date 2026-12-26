@@ -25,7 +25,7 @@ Farms, housing societies, water works, factories and commercial buildings with p
 - **Fails towards off.** The motor can run only while a "permit" relay is held. If the program hangs, the supply goes or a wire to that relay breaks, it lets go.
 - **Stays off after a power cut** or a restart, until somebody starts it again.
 - **Protects the motor from the page:** rest between starts, most starts in a day, longest run, off when a pump seems to run dry, off when the receiver is not heard for 15 minutes.
-- **Respects the red button.** After somebody pressed it, or the overload relay tripped, the page can't start the motor until somebody has turned the selector at the motor away from Remote and back.
+- **Respects the red button.** After somebody pressed it, or the overload relay tripped, or the motor did not start or stop as told, the page can't start the motor until somebody has turned the selector at the motor away from Remote and back.
 - **Has a Local / Off / Remote selector at the motor.** On Local the two buttons work as they always did and the unit is out of the circuit.
 - **Refuses strangers.** Each unit makes its own secret key. A recorded or delayed start order does nothing.
 
@@ -156,9 +156,10 @@ There is also a [PDF to print](docs/wiring_diagram.pdf). Contact numbers are the
 | Power cut and return | Stays off. The unit reports the cut from its battery |
 | Overload relay trips and resets itself | Stays off until the selector was turned. Set the overload relay to **manual** reset all the same |
 | K2 sticks | The contactor drops out with K1, and `not_obeyed` can't see it. Test it once a year (below) |
-| **K1's contact sticks** | **A stop by radio does nothing.** The unit reports `not_obeyed`. The red button, the selector and the isolator still work |
+| **K1's contact sticks** | **A stop by radio does nothing.** The unit reports `not_obeyed`. The red button, the selector and the isolator still work, and after them the page can't start the motor until the selector was turned away from Remote and back |
 | **The contactor itself sticks** | **Nothing but the isolator or breaker stops the motor.** The unit reports `not_obeyed`. If only one of its poles sticks, the contact at M can open all the same, and the unit knows it only from the clamp. **So fit the clamp, on a wire that a stuck pole would feed, and check the motor there when in doubt** |
 | The wire at M breaks while the motor runs | The unit stops it, and reports `not_obeyed` if the clamp still sees current |
+| Somebody holds the red button, or has latched the emergency stop, while the page says Start | Nothing starts. The unit reports `not_obeyed`, and refuses further starts until the selector was turned away from Remote and back |
 | Somebody turns the selector to Remote while the page has no order | Nothing starts |
 
 ## Circuit board
@@ -221,7 +222,8 @@ Finish all the soldering before the LiPo cell goes in.
 | Do this | It should |
 |---|---|
 | Close R, T and V, open M, and press Start on the page | refuse: the motor has to rest for a minute after the unit starts |
-| Press Start after a minute | pull K1, then K2 for under a second. If you don't close M within 5 seconds, K1 lets go and the page shows `not_obeyed` |
+| Press Start after a minute | pull K1, then K2 for under a second. If you don't close M within 5 seconds, K1 lets go, the page shows `not_obeyed`, and it refuses a new start until you have opened R for 2 seconds |
+| Start again, close M, press Stop, but leave M closed for 10 seconds. Then open it | drop K1 at once, show `not_obeyed` after 5 seconds, and refuse a start after the rest until you have opened R for 2 seconds |
 | Start again after the rest, and close M | keep K1 and report `running` |
 | Press Stop | drop K1 at once. Open M |
 | While it runs, open R or V, one at a time | drop K1 each time and stay off when you close it again |
@@ -271,7 +273,7 @@ Finish all the soldering before the LiPo cell goes in.
 | `remote_allowed` | the selector is on Remote |
 | `tripped` | the overload relay has tripped, or the control voltage is missing. A pressed emergency stop shows as `running` = 0 only |
 | `supply_fault` | phase lost or in the wrong order |
-| `not_obeyed` | the motor did not start or stop as told. **Send an electrician** |
+| `not_obeyed` | the motor did not start or stop as told. It stays on until somebody has been there: after a stop that failed, until the selector was turned away from Remote and back, and after a start that failed, until the next start that is accepted. **Send an electrician** |
 | `running_dry` | stopped because the current was far too low |
 | `refused` | why the last start was refused, as a [number](https://github.com/boodskap/lora-receiver/blob/main/protocol/PROTOCOL.md#orders-to-motor-units) |
 | `sensor_fault` | the unit can't read its inputs, or the clamp doesn't work although `normal_ma` is set |
@@ -298,7 +300,7 @@ It is there to report a power cut. With the supply connected, the XIAO keeps a f
 - **The stop order needs radio.** The receiver repeats it for a minute. If there is no answer, go there.
 - **A motor that is started by hand on Local** runs without any of the unit's limits.
 - **The rest time, the count of starts and the memory of the red button** begin again after the unit itself restarts, for example without its battery.
-- `RESET_AT_MOTOR` in [`config.h`](firmware/motor_starter_addon/config.h) keeps the page from starting after the red button. Leave it on.
+- `RESET_AT_MOTOR` in [`config.h`](firmware/motor_starter_addon/config.h) keeps the page from starting after the red button, a trip, or a start or stop that was not obeyed. Leave it on.
 - **Privacy.** Orders and reports are signed, so they can't be forged without the key, but they are not encrypted.
 - **Radio rules.** The home link uses 865.4 MHz, in India's licence-exempt 865 to 868 MHz band. Other countries have other rules.
 
@@ -337,7 +339,7 @@ This list comes from general knowledge of such products. It is a start for that 
 
 | Folder | What is in it |
 |---|---|
-| [`firmware/motor_starter_addon`](firmware/motor_starter_addon) | The program. `motor_logic.h` decides when the motor may run, `panel.h` reads the board. `sensor_node.h`, `sensor_link.h`, `order_node.h` and `order_link.h` are shared and come from the [receiver's repository](https://github.com/boodskap/lora-receiver) |
+| [`firmware/motor_starter_addon`](firmware/motor_starter_addon) | The program. `motor_logic.h` decides when the motor may run, `panel.h` reads the board. `sensor_node.h`, `sensor_link.h`, `order_node.h`, `order_link.h` and `own_key.h` are shared and come from the [receiver's repository](https://github.com/boodskap/lora-receiver) |
 | [`lorawan`](lorawan) | Payload formatter for The Things Stack and ChirpStack |
 | [`hardware`](hardware) | STL, 3MF and STEP files, the source of the 3D model in `source`, and the circuit board in `pcb` |
 | [`docs`](docs) | Wiring diagram and pictures |

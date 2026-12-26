@@ -1,7 +1,8 @@
 // Decides when a motor may run. It uses no Arduino code, so it can be tested on a computer.
 //
-// The unit has two outputs. "Permit" sits in the starter's stop circuit: while it is open, the
-// motor can't run. "Start" does the same as pressing the green button for a moment.
+// The unit has two outputs. On Remote, "Permit" has to be closed for the motor to run, and "Start"
+// switches it on in a moment. How their relays are wired is in the wiring diagram and nowhere else:
+// the start relay must not simply go across the green button.
 //
 // The rules: off after every start of the unit, one order for every start, and nothing that
 // stopped the motor is undone by itself. Whether the motor runs is read from the starter's own
@@ -41,6 +42,7 @@ struct Settings {
   uint32_t normalMa = 0;       // 0 = no protection against running dry
   uint32_t dryPercent = 60;
   uint32_t startPulseMs = 800;
+  uint32_t releaseMs = 2000;   // a healthy starter lets go within this time after the permit
   uint32_t flowMa = 1000;      // more than this means that the motor has power, whatever the contact says
   bool resetThere = true;      // after the red button or a trip, only the selector at the motor allows a new start
 };
@@ -75,12 +77,13 @@ class Control {
   Reason refused() const { return refused_; }          // of the last order to start
   Reason stoppedBecause() const { return stopped_; }
   bool dry() const { return dry_; }
-  // Did not start or stop as ordered, or runs although it may not. An electrician has to look.
-  // Stopped at the motor or tripped. Turning the selector away from Remote and back releases it.
+  // Stopped at the motor, tripped or not obeyed. Turning the selector away from Remote and back releases it.
   bool waitsForReset() const { return locked_; }
   // By the contact, or by the current if that says otherwise
   bool running() const { return contact_ || flows_; }
-  bool notObeyed() const { return failedStart_ || wontStop_; }
+  // Did not start or stop as ordered, or runs although it may not. An electrician has to look. Once
+  // it would not stop, this stays until somebody has turned the selector.
+  bool notObeyed() const { return failedStart_ || wontStop_ || keptOn_; }
   uint32_t starts24h(uint64_t now) {
     age(now);
     uint32_t sum = 0;
@@ -140,6 +143,8 @@ class Control {
         } else if (now - since_ >= proofMs()) {
           failedStart_ = true;
           stop(Reason::kNoProof, now);
+          // Perhaps somebody holds the red button or has locked the emergency stop
+          lock();
         }
         break;
       case State::kRunning:
@@ -154,7 +159,11 @@ class Control {
         }
         break;
       case State::kStopping:
-        if (!contact_) enter(State::kOff, now);
+        if (!contact_) {
+          // It let go so late that somebody at the motor may have done it, with the permit relay stuck
+          if (now - since_ > settings.releaseMs) hold(now);
+          enter(State::kOff, now);
+        }
         break;
       case State::kOff:
         break;
@@ -169,6 +178,11 @@ class Control {
     } else {
       if (!wrongSince_) wrongSince_ = now ? now : 1;
       if (now - wrongSince_ >= proofMs()) wontStop_ = true;
+    }
+    // When it stops after all, it was somebody at the motor, and the permit relay may be stuck
+    if (wontStop_) {
+      keptOn_ = settings.resetThere;
+      lock();
     }
   }
 
@@ -187,8 +201,8 @@ class Control {
     if (!in.remote) return Reason::kNotRemote;
     if (in.tripped) return Reason::kTripped;
     if (!in.supplyOk) return Reason::kSupply;
-    if (locked_ || holding_) return Reason::kResetThere;
     if (running() || in.contact || state_ == State::kStopping) return Reason::kStillRunning;
+    if (locked_ || holding_) return Reason::kResetThere;
     if (now - stoppedAt_ < uint64_t(settings.restS) * 1000) return Reason::kResting;
     if (starts24h(now) >= settings.mostStarts) return Reason::kTooManyStarts;
     return Reason::kNone;
@@ -225,6 +239,7 @@ class Control {
       holdFrom_ = now;
     }
   }
+  void lock() { locked_ = settings.resetThere; }
   void watchReset(const Inputs& in, uint64_t now) {
     if (in.power && in.remote && in.tripped) hold(now);
     if (holding_) {
@@ -240,7 +255,7 @@ class Control {
     } else if (!awayFrom_) {
       awayFrom_ = now ? now : 1;
     } else if (now - awayFrom_ >= kAwayMs) {
-      locked_ = false;
+      locked_ = keptOn_ = false;
     }
   }
 
@@ -283,7 +298,7 @@ class Control {
 
   State state_ = State::kOff;
   Reason refused_ = Reason::kNone, stopped_ = Reason::kNone;
-  bool flows_ = false, holding_ = false, locked_ = false;
+  bool flows_ = false, holding_ = false, locked_ = false, keptOn_ = false;
   uint64_t flowFrom_ = 0, holdFrom_ = 0, awayFrom_ = 0;
   bool contact_ = false, dry_ = false, failedStart_ = false, wontStop_ = false;
   uint64_t since_ = 0, stoppedAt_ = 0, heardAt_ = 0, lowSince_ = 0, wrongSince_ = 0;

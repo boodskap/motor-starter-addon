@@ -26,6 +26,7 @@ struct Rig {
   bool start() { return c.order(true, in, t); }
   void stop() { c.order(false, in, t); }
   void ready() { run(61000); }
+  void turn() { in.remote = false; run(1100); in.remote = true; run(100); }  // the selector, away and back
 };
 
 int main() {
@@ -41,11 +42,29 @@ int main() {
   // Starter does not pull in
   { Rig r; r.dead = true; r.ready(); r.start(); r.run(6000); CHECK(!r.c.permit()); CHECK(r.c.notObeyed());
     CHECK(r.c.stoppedBecause() == Reason::kNoProof); r.run(100000); CHECK(!r.c.permit());
-    r.dead = false; CHECK(r.start()); r.run(2000); CHECK(!r.c.notObeyed()); }
+    // The red button may have been held: somebody has to go there
+    r.dead = false; CHECK(!r.start()); CHECK(r.c.refused() == Reason::kResetThere); r.turn(); CHECK(r.start()); r.run(2000); CHECK(!r.c.notObeyed()); }
+  // The permit relay is stuck, and somebody presses the red button. The page must not start it again
+  { Rig r; r.ready(); r.start(); r.run(2000); r.welded = true; r.stop(); r.run(6000); CHECK(r.c.notObeyed());
+    r.in.contact = false; r.run(100); r.ready(); CHECK(r.c.notObeyed()); CHECK(!r.start()); CHECK(r.c.refused() == Reason::kResetThere);
+    r.in.power = r.in.remote = false; r.run(5000); r.in.power = r.in.remote = true; r.run(100); CHECK(!r.start()); CHECK(r.c.notObeyed());
+    r.welded = false; r.turn(); CHECK(!r.c.notObeyed()); CHECK(r.start()); }
+  // The same, but pressed before the unit has noticed that the motor doesn't stop
+  { Rig r; r.ready(); r.start(); r.run(2000); r.welded = true; r.stop(); r.run(3000); CHECK(!r.c.notObeyed());
+    r.in.contact = false; r.ready(); CHECK(!r.start()); CHECK(r.c.refused() == Reason::kResetThere); r.turn(); CHECK(r.start()); }
+  // A power cut just after the page's stop asks for no visit
+  { Rig r; r.ready(); r.start(); r.run(2000); r.welded = true; r.stop(); r.run(3000); r.in.contact = false; r.run(500);
+    r.in.power = r.in.remote = r.in.supplyOk = false; r.run(60000); r.in.power = r.in.remote = r.in.supplyOk = true; r.welded = false;
+    r.ready(); CHECK(!r.c.waitsForReset()); CHECK(r.start()); }
+  // A healthy starter that lets go within the time doesn't lock
+  { Rig r; r.ready(); r.start(); r.run(2000); r.welded = true; r.stop(); r.run(1500); r.welded = false; r.ready(); CHECK(r.start()); }
+  // Without the reset at the motor, all of this clears by itself
+  { Rig r; r.c.settings.resetThere = false; r.ready(); r.start(); r.run(2000); r.welded = true; r.stop(); r.run(6000); CHECK(r.c.notObeyed());
+    r.welded = false; r.run(200); CHECK(!r.c.notObeyed()); r.ready(); CHECK(r.start()); }
   // Stuck contactor: alarm, and no new start
   { Rig r; r.ready(); r.start(); r.run(2000); r.welded = true; r.stop(); r.run(4000); CHECK(!r.c.notObeyed());
     r.run(2000); CHECK(r.c.notObeyed()); r.run(100000); CHECK(!r.start()); CHECK(r.c.refused() == Reason::kStillRunning);
-    r.welded = false; r.run(200); CHECK(!r.c.notObeyed()); }
+    r.welded = false; r.run(200); CHECK(r.c.notObeyed()); r.turn(); CHECK(!r.c.notObeyed()); }
   // Each of these stops a running motor and it stays off when the cause is gone
   for (int k = 0; k < 4; ++k) { Rig r; r.ready(); r.start(); r.run(2000);
     if (k == 0) r.in.tripped = true;
@@ -69,7 +88,7 @@ int main() {
   for (int k = 0; k < 2; ++k) { Rig r; r.ready(); r.start(); r.run(2000); r.stop(); r.run(100); r.in.remote = !k;
     r.in.currentKnown = true; r.in.currentMa = 9000; r.run(2000); CHECK(!r.c.running());
     r.run(7000); CHECK(r.c.running()); CHECK(r.c.notObeyed()); r.in.remote = true; r.ready(); CHECK(!r.start()); CHECK(r.c.refused() == Reason::kStillRunning);
-    r.in.currentMa = 200; r.run(100); CHECK(!r.c.running()); CHECK(!r.c.notObeyed()); CHECK(r.start()); }
+    r.in.currentMa = 200; r.run(100); CHECK(!r.c.running()); CHECK(r.c.notObeyed()); r.turn(); CHECK(!r.c.notObeyed()); CHECK(r.start()); }
   // Radio lost
   { Rig r; r.ready(); r.start(); r.run(2000); r.linked = false; r.run(14 * 60000); CHECK(r.c.permit()); r.run(2 * 60000);
     CHECK(!r.c.permit()); CHECK(r.c.stoppedBecause() == Reason::kLinkLost); }
