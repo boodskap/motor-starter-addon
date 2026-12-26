@@ -1,0 +1,13 @@
+{"model":"model.json","out":"out",
+ "looks":{"pack":"blue","cover":"blue","cell":"lipo","charger":"board","board":"pcb","panel_bar":"teal","supply_bar":"teal"},
+ "cutaway":{"cut":["lid","pack","case"],"plane":{"axis":"z","at":20.6,"remove":"+"},"turn":{"z":180,"x":90},"view":[0.45,-1,0.35],
+  "scene":[{"name":"cable_c","cylinder":[1.7,76],"axis":"y","at":[2.4,150,8],"look":"rubber"},{"name":"wall","box":[300,330,6],"at":[4,118,-3.1],"look":"wall"},
+   {"name":"starter","box":[96,84,50],"at":[-40,228,25],"look":"grey","round":3},
+   {"name":"green","cylinder":[9,6],"axis":"z","at":[-62,232,52],"look":"green"},
+   {"name":"red","cylinder":[9,6],"axis":"z","at":[-18,232,52],"look":"red"},
+   {"name":"supply","box":[44,62,44],"at":[42,220,22],"look":"white","round":3},
+   {"name":"cable_a","cylinder":[3.2,76],"axis":"y","at":[-17.1,150,8],"look":"dark"},
+   {"name":"cable_b","cylinder":[3,76],"axis":"y","at":[22,150,8],"look":"black"}],
+  "labels":{"board":["Control board","takes the radio boards"],"panel_bar":["Cable bars","grip both cables"],"cell":["LiPo battery","only for the radio"],"starter":["The starter you have","plus new bought relays"],"supply":["Bought 24 V supply","certified, isolated"],"cable_c":["Current clamp","its own thin lead"],"cable_a":["Panel cable","24 V only"]}},
+ "exploded":{"rows":["lid","pack",["charger","cell"],"cover",["panel_bar","supply_bar"],"board","case"],
+  "labels":{"lid":["Lid","printed"],"pack":["Pack shell","printed, snaps out"],"cell":["LiPo battery","103450, 1800 mAh","r"],"charger":["Charger board","TP4056, USB-C"],"cover":["Pack cover","printed, holds the contacts"],"panel_bar":["Two cable bars","printed, grip the cables"],"board":["Control board","XIAO nRF52840, Wio-SX1262"],"case":["Case","printed, four wall screws"]}}}
