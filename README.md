@@ -164,6 +164,7 @@ There is also a [PDF to print](docs/wiring_diagram.pdf). Contact numbers are the
 | Overload relay trips and resets itself | Stays off until the selector was turned. Set the overload relay to **manual** reset all the same |
 | **K2 sticks** | The red button stops the motor, but if you let go at once it can run again for up to a second, until K1 has let go. Then it stays off. **Hold the red button for 2 seconds, and turn the selector to Off.** Nothing reports a stuck K2, so test it once a year (below) |
 | **K1's contact sticks** | **A stop by radio does nothing.** The unit reports `not_obeyed`. The red button, the selector and the isolator still work, and after them the page can't start the motor until the selector was turned away from Remote and back |
+| **The Local contact of the selector sticks** | **Neither the selector nor a stop by radio stops the motor, and the green button starts it in every position.** The red button, the emergency stop and the isolator still work. The unit reports `not_obeyed` when a stop fails. Test it once a year (below) |
 | **The contactor itself sticks** | **Nothing but the isolator or breaker stops the motor.** The unit reports `not_obeyed`. If only one of its poles sticks, the contact at M can open all the same, and the unit knows it only from the clamp. **So fit the clamp, on a wire that a stuck pole would feed, and check the motor there when in doubt** |
 | The wire at M breaks while the motor runs | The unit stops it, and reports `not_obeyed` if the clamp still sees current |
 | Somebody holds the red button, or has latched the emergency stop, while the page says Start | Nothing starts. The unit reports `not_obeyed`, and refuses further starts until the selector was turned away from Remote and back |
@@ -226,6 +227,8 @@ Finish all the soldering before the LiPo cell goes in.
 
 **Do this before any electrician comes.** You need the 24 V supply, two 24 V relays as K1 and K2, and four switches from 24 to R, M, T and V. No mains.
 
+**Whenever K1 lets go, open M within a second,** as a contactor would, unless the table says otherwise. If you are later than 2 seconds, the unit asks for a turn of the selector (R open for 2 seconds) before the next start.
+
 | Do this | It should |
 |---|---|
 | Close R, T and V, open M, and press Start on the page | refuse: the motor has to rest for a minute after the unit starts |
@@ -250,10 +253,10 @@ Finish all the soldering before the LiPo cell goes in.
 3. Fit S1, K1, K2 and K3 in the starter or in a closed enclosure beside it, and wire them as in the diagram. Keep the 24 V wires apart from the mains wires, in their own sleeve or duct.
 4. Check with the relays' and the contacts' data sheets that mains and 24 V have protective separation inside each. Put the clamp round **one** insulated wire to the motor, after the overload relay. Never round a whole cable.
 5. Put the warning sign on the motor and the starter.
-6. **Take the motor's wires off and insulate their ends**, and then try the control circuit on Local, Off and Remote: green, red, overload relay's test button, emergency stop, start and stop from the page. **On Local, bridge R to 24 and press Start on the page: K1 and K2 pull, and the contactor must not.** Take the bridge out. Then try it with the motor.
+6. **Take the motor's wires off and insulate their ends**, and then try the control circuit on Local, Off and Remote: green, red, overload relay's test button, emergency stop, start and stop from the page. The green button must do nothing on Off, and nothing on Remote while the page has not started the motor. **On Local, bridge R to 24 and press Start on the page: K1 and K2 pull, and the contactor must not.** Take the bridge out. Then try it with the motor.
 7. On Remote with the motor running, press the red button, and then the overload relay's test button. Each has to stop it.
 
-**Once a year:** repeat step 7. Then, with the motor stopped by the page, the selector on Remote and the unit's supply off, check that K1 and K2 are open.
+**Once a year:** repeat step 7. With the motor stopped, press the green button with the selector on Off, and then on Remote: the motor must not start. Then, with the motor stopped by the page, the selector on Remote and the unit's supply off, check that K1 and K2 are open.
 
 ## Setting it up
 
